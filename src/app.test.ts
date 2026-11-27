@@ -293,3 +293,34 @@ describe('unknown routes', () => {
   });
 });
 
+describe('CORS configuration', () => {
+  const allowedOrigin = process.env.CORS_ORIGIN || 'http://localhost:5173';
+
+  it('responds with access-control-allow-origin matching the allowed frontend origin', async () => {
+    const response = await request(app)
+      .get('/candidates')
+      .set('Origin', allowedOrigin);
+
+    expect(response.headers['access-control-allow-origin']).toBe(allowedOrigin);
+  });
+
+  it('does not allow origin from an unauthorized site', async () => {
+    const response = await request(app)
+      .get('/candidates')
+      .set('Origin', 'http://otro-sitio.com');
+
+    expect(response.headers['access-control-allow-origin']).not.toBe('http://otro-sitio.com');
+  });
+
+  it('responds with 204 and allowed methods on preflight OPTIONS request', async () => {
+    const response = await request(app)
+      .options('/candidates')
+      .set('Origin', allowedOrigin)
+      .set('Access-Control-Request-Method', 'POST');
+
+    expect(response.status).toBe(204);
+    expect(response.headers['access-control-allow-methods']).toMatch(/POST/);
+  });
+});
+
+
