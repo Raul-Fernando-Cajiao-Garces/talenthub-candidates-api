@@ -1,4 +1,5 @@
 import express from 'express';
+import cors from 'cors';
 
 import { InMemoryVacancyRepository } from './modules/vacancies/adapters/persistence/InMemoryVacancyRepository';
 import { VancacyService } from './modules/vacancies/application/VacancyService';
@@ -17,7 +18,10 @@ import { errorHandler, notFoundHandler } from './shared/httpErrorHandlers';
 
 const app = express();
 
+const allowedOrigin = process.env.CORS_ORIGIN || 'http://localhost:5173';
+app.use(cors({ origin: allowedOrigin }));
 app.use(express.json());
+
 
 // Datos iniciales de vacantes para repositorio en memoria
 const samplesVacancies = [
